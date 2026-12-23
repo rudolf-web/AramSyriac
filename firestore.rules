@@ -76,11 +76,6 @@ service cloud.firestore {
 
     // --- Collection Routes & Access Policies ---
 
-    // 0. Test / Connection status metrics
-    match /test/{document=**} {
-      allow read, write: if true;
-    }
-
     // 1. Users collection
     match /users/{userId} {
       // Admins can read all profiles; members can get their own
