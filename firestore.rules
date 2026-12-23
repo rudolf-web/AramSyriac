@@ -143,10 +143,21 @@ service cloud.firestore {
     }
 
     // 2. Global Modules collection (Added/Modified by Admin, visible to approved students)
-    match /modules/{moduleId} {
+    // English app uses its own collection "modules_en" so it never clashes
+    // with the Learn Syriac app's "modules" collection in the same project.
+    match /modules_en/{moduleId} {
       allow get, list: if true; // Allow reading lesson modules publicly to ensure zero starter race conditions
       // Create diizinkan untuk pengguna yang masuk supaya data awal modul bisa
       // terisi otomatis saat pertama dibuka; ubah/hapus hanya admin.
+      allow create: if isSignedIn();
+      allow update, delete: if isAdmin();
+    }
+
+    // 3. Syriac Modules collection (Learn Syriac app, same project).
+    // Same policy as modules_en. Kept here so this rules file covers BOTH
+    // apps: publish this file once and both apps save to the cloud.
+    match /modules/{moduleId} {
+      allow get, list: if true;
       allow create: if isSignedIn();
       allow update, delete: if isAdmin();
     }
